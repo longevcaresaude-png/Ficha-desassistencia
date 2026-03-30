@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FND — Ficha de Notificação de Desassistência | Anjos do Lar</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#1a4a72;--brand-d:#0d2a4a;--brand-l:#eef4fb;--brand-m:#4a7fb5;
+  --green:#0d6e3f;--green-l:#ecfdf5;
+  --red:#b91c1c;--red-l:#fee2e2;
+  --amber:#b45309;--amber-l:#fef3c7;
+  --border:#d1dce8;--border-s:#b3c8de;
+  --bg:#f0f5fa;--surface:#fff;
+  --ink:#1e2d3d;--ink2:#4a6278;--ink3:#8aa0b2;
+  --r:10px;--r-s:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:0 0 60px}
+
+/* TOP */
+.topbar{background:var(--brand-d);color:#fff;padding:0 28px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.tb-logo{display:flex;align-items:center;gap:10px}
+.tb-logo-mark{width:32px;height:32px;background:var(--brand-m);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.tb-logo-mark svg{width:18px;height:18px}
+.tb-brand{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.tb-sub{font-size:9px;color:rgba(255,255,255,.4);margin-top:1px;font-family:'JetBrains Mono',monospace}
+.tb-badge{font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 8px;border:1px solid rgba(255,255,255,.2);border-radius:3px;color:rgba(255,255,255,.55)}
+
+/* STEPS */
+.steps-wrap{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px}
+.steps{display:flex;align-items:center;gap:0;max-width:700px;margin:0 auto}
+.step{display:flex;align-items:center;gap:7px;flex:1}
+.step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;transition:all .2s;border:2px solid var(--border);background:var(--surface);color:var(--ink3)}
+.step-lbl{font-size:10.5px;font-weight:500;color:var(--ink3);transition:color .2s;white-space:nowrap}
+.step.active .step-num{background:var(--brand);border-color:var(--brand);color:#fff}
+.step.active .step-lbl{color:var(--brand);font-weight:600}
+.step.done .step-num{background:var(--green);border-color:var(--green);color:#fff}
+.step.done .step-lbl{color:var(--green)}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 8px;border-radius:99px;transition:background .3s}
+.step-line.done{background:var(--green)}
+
+/* FORM CONTAINER */
+.form-outer{max-width:780px;margin:28px auto;padding:0 20px}
+
+/* ALERT URGENTE */
+.alert-crit{background:var(--red-l);border:1.5px solid #fca5a5;border-radius:var(--r);padding:14px 18px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start;animation:slideIn .3s ease}
+.alert-crit-icon{width:32px;height:32px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.alert-crit-icon svg{width:16px;height:16px}
+.alert-crit-text{font-size:12px;color:var(--red);line-height:1.6}
+.alert-crit-text strong{font-weight:700;font-size:13px;display:block;margin-bottom:3px}
+
+/* CARD SECTION */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.card-hdr{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.card-hdr-icon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-hdr-icon svg{width:16px;height:16px}
+.card-hdr-title{font-size:12px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+.card-hdr-sub{font-size:10px;color:var(--ink3);margin-top:1px}
+.card-body{padding:18px 20px}
+
+/* FIELDS */
+.field-grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:600;color:var(--ink2);letter-spacing:.01em;display:flex;align-items:center;gap:4px}
+.req{color:var(--red);font-size:13px;line-height:1}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r-s);font-family:'Sora',sans-serif;font-size:12px;color:var(--ink);background:var(--surface);transition:border-color .15s,background .15s;outline:none;-webkit-appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand-m);background:var(--brand-l)}
+.field input.error,.field select.error,.field textarea.error{border-color:var(--red);background:var(--red-l)}
+.field-hint{font-size:10px;color:var(--ink3);font-style:italic}
+.field textarea{resize:vertical;min-height:72px;line-height:1.6}
+
+/* CRITICIDADE RADIO */
+.crit-group{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.crit-opt{position:relative}
+.crit-opt input{position:absolute;opacity:0;width:0;height:0}
+.crit-opt label{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border:2px solid var(--border);border-radius:var(--r-s);cursor:pointer;text-align:center;transition:all .15s;background:var(--surface)}
+.crit-opt label .crit-dot{width:10px;height:10px;border-radius:50%}
+.crit-opt label .crit-lbl{font-size:11px;font-weight:600}
+.crit-opt label .crit-desc{font-size:9px;color:var(--ink3);line-height:1.4}
+.crit-opt input:checked + label{border-width:2px}
+.crit-opt.alta  input:checked + label{border-color:var(--red);background:var(--red-l)}
+.crit-opt.media input:checked + label{border-color:var(--amber);background:var(--amber-l)}
+.crit-opt.baixa input:checked + label{border-color:var(--green);background:var(--green-l)}
+
+/* MOTIVO CHECKBOXES */
+.motivo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.motivo-item{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1.5px solid var(--border);border-radius:var(--r-s);cursor:pointer;transition:all .15s;background:var(--surface)}
+.motivo-item:hover{border-color:var(--brand-m);background:var(--brand-l)}
+.motivo-item input[type=checkbox]{width:15px;height:15px;accent-color:var(--brand);cursor:pointer;flex-shrink:0}
+.motivo-item.checked{border-color:var(--brand);background:var(--brand-l)}
+.motivo-item span{font-size:11px;font-weight:500;color:var(--ink2)}
+
+/* PRAZO VISUAL */
+.prazo-display{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.prazo-card{padding:12px;border-radius:var(--r-s);text-align:center;border:1.5px solid}
+.prazo-card .prazo-tempo{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700}
+.prazo-card .prazo-tipo{font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.prazo-card .prazo-desc{font-size:9px;color:var(--ink3);margin-top:4px;line-height:1.4}
+.prazo-card.crit{border-color:#fca5a5;background:var(--red-l)}
+.prazo-card.crit .prazo-tempo,.prazo-card.crit .prazo-tipo{color:var(--red)}
+.prazo-card.pad{border-color:#fcd34d;background:var(--amber-l)}
+.prazo-card.pad .prazo-tempo,.prazo-card.pad .prazo-tipo{color:var(--amber)}
+.prazo-card.form{border-color:#6ee7b7;background:var(--green-l)}
+.prazo-card.form .prazo-tempo,.prazo-card.form .prazo-tipo{color:var(--green)}
+
+/* PROTOCOLO BOX */
+.proto-box{background:var(--brand-l);border:1.5px solid var(--brand-m);border-radius:var(--r-s);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.proto-lbl{font-size:10px;color:var(--brand);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.proto-val{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:var(--brand-d)}
+.proto-date{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink3)}
+
+/* SUBMIT AREA */
+.submit-area{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.submit-info{font-size:11px;color:var(--ink3);line-height:1.6}
+.submit-info strong{color:var(--ink2);font-weight:600}
+.btn-submit{display:flex;align-items:center;gap:8px;padding:12px 28px;background:var(--brand);color:#fff;border:none;border-radius:var(--r-s);font-family:'Sora',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .18s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex-shrink:0}
+.btn-submit:hover{background:var(--brand-d);transform:translateY(-1px)}
+.btn-submit:active{transform:scale(.98)}
+.btn-submit svg{width:18px;height:18px}
+.btn-submit.loading{background:var(--ink3);cursor:not-allowed;transform:none}
+.btn-prev{display:flex;align-items:center;gap:6px;padding:10px 18px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink2);border-radius:var(--r-s);font-family:'Sora',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;touch-action:manipulation}
+.btn-prev:hover{border-color:var(--brand-m);color:var(--brand)}
+.btn-next{display:flex;align-items:center;gap:6px;padding:10px 22px;border:none;background:var(--brand);color:#fff;border-radius:var(--r-s);font-family:'Sora',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;touch-action:manipulation}
+.btn-next:hover{background:var(--brand-d)}
+
+/* SUCCESS SCREEN */
+.success-screen{display:none;text-align:center;padding:50px 20px}
+.success-screen.show{display:block}
+.success-icon{width:72px;height:72px;border-radius:50%;background:var(--green-l);border:2.5px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.success-icon svg{width:34px;height:34px}
+.success-title{font-size:22px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.success-sub{font-size:13px;color:var(--ink2);line-height:1.7;max-width:480px;margin:0 auto 24px}
+.success-proto{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--brand);background:var(--brand-l);border:1.5px solid var(--brand-m);display:inline-block;padding:10px 24px;border-radius:6px;margin-bottom:20px}
+.success-emails{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 20px;max-width:480px;margin:0 auto 24px;text-align:left}
+.success-emails-title{font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.email-sent-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;color:var(--ink2)}
+.email-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+.btn-new{padding:10px 22px;border:1.5px solid var(--brand);background:transparent;color:var(--brand);border-radius:var(--r-s);font-family:'Sora',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-new:hover{background:var(--brand-l)}
+
+/* EMAIL CONFIG MODAL (inline) */
+.config-note{background:var(--amber-l);border:1.5px solid #fcd34d;border-radius:var(--r);padding:14px 18px;margin-bottom:16px;font-size:11.5px;color:var(--amber);line-height:1.65}
+.config-note strong{font-weight:700;display:block;margin-bottom:4px}
+.config-note code{background:rgba(180,83,9,.12);padding:1px 5px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:11px}
+
+/* ANIMATIONS */
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card{animation:fadeUp .3s ease both}
+.card:nth-child(1){animation-delay:.05s}
+.card:nth-child(2){animation-delay:.1s}
+.card:nth-child(3){animation-delay:.15s}
+.card:nth-child(4){animation-delay:.2s}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .g2,.g3{grid-template-columns:1fr}
+  .crit-group{grid-template-columns:1fr 1fr}
+  .prazo-display{grid-template-columns:1fr}
+  .topbar,.steps-wrap{padding-left:16px;padding-right:16px}
+  .form-outer{padding:0 12px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-logo">
+    <div class="tb-logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round">
+        <path d="M12 22C12 22 3 16 3 10a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 12-9 12z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="tb-brand">LongevCare Saúde Domiciliar</div>
+      <div class="tb-sub">Ficha de Notificação de Desassistência (FND)</div>
+    </div>
+  </div>
+  <span class="tb-badge">FND v1.0 · 2026</span>
+</div>
+
+<!-- STEPS -->
+<div class="steps-wrap">
+  <div class="steps">
+    <div class="step active" id="step-1">
+      <div class="step-num">1</div>
+      <div class="step-lbl">Paciente</div>
+    </div>
+    <div class="step-line" id="line-1"></div>
+    <div class="step" id="step-2">
+      <div class="step-num">2</div>
+      <div class="step-lbl">Desassistência</div>
+    </div>
+    <div class="step-line" id="line-2"></div>
+    <div class="step" id="step-3">
+      <div class="step-num">3</div>
+      <div class="step-lbl">Urgência</div>
+    </div>
+    <div class="step-line" id="line-3"></div>
+    <div class="step" id="step-4">
+      <div class="step-num">4</div>
+      <div class="step-lbl">Responsável</div>
+    </div>
+    <div class="step-line" id="line-4"></div>
+    <div class="step" id="step-5">
+      <div class="step-num">5</div>
+      <div class="step-lbl">Revisão</div>
+    </div>
+  </div>
+</div>
+
+<div class="form-outer">
+
+  <!-- SUCCESS SCREEN -->
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0d6e3f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+    <div class="success-title">Notificação enviada com sucesso</div>
+    <div class="success-sub">A Ficha de Notificação de Desassistência foi registrada e encaminhada automaticamente para o setor de prospecção. O protocolo abaixo deve ser anotado para acompanhamento.</div>
+    <div class="success-proto" id="proto-display">FND-2026-0001</div>
+    <div class="success-emails">
+      <div class="success-emails-title">E-mails disparados automaticamente</div>
+      <div class="email-sent-row"><span class="email-dot"></span><span>Setor de Prospecção — <span id="email-prosp-display">maraleticia@longevcareserrinha.com.br</span></span></div>
+      <div class="email-sent-row"><span class="email-dot"></span><span>Cópia: Coordenação de Enfermagem</span></div>
+      <div class="email-sent-row"><span class="email-dot"></span><span>Cópia: kamilamelo@longevcareserrinha.com.br</span></div>
+      <div class="email-sent-row"><span class="email-dot"></span><span>Cópia: Responsável pelo registro</span></div>
+    </div>
+    <button class="btn-new" onclick="resetForm()">+ Registrar nova desassistência</button>
+  </div>
+
+  <!-- FORM STEPS -->
+  <div id="form-content">
+
+    <!-- ═══ SEÇÃO 1: DADOS DO PACIENTE ═══ -->
+    <div id="sec-1">
+      <div class="proto-box" style="margin-bottom:16px">
+        <div>
+          <div class="proto-lbl">Número do protocolo</div>
+          <div class="proto-date" id="proto-date-display"></div>
+        </div>
+        <div class="proto-val" id="proto-num-display">FND-----</div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-hdr-icon" style="background:#eef4fb">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1a4a72" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div>
+            <div class="card-hdr-title">Dados do Paciente</div>
+            <div class="card-hdr-sub">Informações de identificação do paciente desassistido</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field-grid g2">
+            <div class="field">
+              <label>Nome completo do paciente <span class="req">*</span></label>
+              <input type="text" id="pac_nome" placeholder="Nome completo" autocomplete="off">
+            </div>
+            <div class="field">
+              <label>Município de atendimento <span class="req">*</span></label>
+              <input type="text" id="pac_mun" placeholder="Ex: Serrinha – BA">
+            </div>
+            <div class="field">
+              <label>Tipo de atendimento (PAD) <span class="req">*</span></label>
+              <select id="pac_tipo">
+                <option value="">Selecione</option>
+                <option>Atenção Domiciliar</option>
+                <option>Oxigenoterapia</option>
+                <option>Atenção Domiciliar + Oxigenoterapia</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Especialidade do profissional ausente <span class="req">*</span></label>
+              <select id="pac_esp">
+                <option value="">Selecione</option>
+                <option>Enfermeiro(a)</option><option>Técnico(a) de Enfermagem</option>
+                <option>Auxiliar de Enfermagem</option><option>Fisioterapeuta</option>
+                <option>Fisioterapeuta Respiratório</option><option>Nutricionista</option>
+                <option>Fonoaudiólogo(a)</option><option>Médico(a) Home Care</option>
+                <option>Cuidador(a) de Idosos</option><option>Outro</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px">
+        <button class="btn-next" onclick="goStep(2)">Próximo <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ═══ SEÇÃO 2: DADOS DA DESASSISTÊNCIA ═══ -->
+    <div id="sec-2" style="display:none">
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-hdr-icon" style="background:#fee2e2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div>
+            <div class="card-hdr-title">Dados da Desassistência</div>
+            <div class="card-hdr-sub">Quando ocorreu e qual é a situação do profissional</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field-grid g3">
+            <div class="field">
+              <label>Data da identificação <span class="req">*</span></label>
+              <input type="date" id="das_data">
+            </div>
+            <div class="field">
+              <label>Hora da identificação <span class="req">*</span></label>
+              <input type="time" id="das_hora">
+            </div>
+            <div class="field">
+              <label>Início previsto do atendimento <span class="req">*</span></label>
+              <input type="datetime-local" id="das_inicio">
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:14px">
+            <label>Nome do profissional ausente <span class="req">*</span></label>
+            <input type="text" id="das_prof" placeholder="Nome completo do profissional que não compareceu">
+          </div>
+
+          <div class="field" style="margin-top:14px">
+            <label>Motivo(s) da desassistência <span class="req">*</span> <span style="font-size:9px;font-weight:400;color:var(--ink3)">(marque todos que se aplicam)</span></label>
+            <div class="motivo-grid" style="margin-top:4px" id="motivo-grid">
+              <label class="motivo-item" onclick="toggleMotivo(this)"><input type="checkbox" value="Desistência do profissional"><span>Desistência do profissional</span></label>
+              <label class="motivo-item" onclick="toggleMotivo(this)"><input type="checkbox" value="Indisponibilidade imprevista"><span>Indisponibilidade imprevista</span></label>
+              <label class="motivo-item" onclick="toggleMotivo(this)"><input type="checkbox" value="Afastamento (doença/acidente)"><span>Afastamento (doença / acidente)</span></label>
+              <label class="motivo-item" onclick="toggleMotivo(this)"><input type="checkbox" value="Desligamento do profissional"><span>Desligamento do profissional</span></label>
+              <label class="motivo-item" onclick="toggleMotivo(this)"><input type="checkbox" value="Não comparecimento sem aviso"><span>Não comparecimento sem aviso</span></label>
+              <label class="motivo-item" onclick="toggleMotivo(this)"><input type="checkbox" value="Outro motivo"><span>Outro motivo</span></label>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:14px">
+            <label>Descrição detalhada da situação</label>
+            <textarea id="das_desc" placeholder="Descreva a situação com o máximo de detalhes: o que aconteceu, como foi identificado, se houve contato com o profissional, etc."></textarea>
+          </div>
+
+          <div class="field" style="margin-top:14px">
+            <label>Paciente / família foi comunicado? <span class="req">*</span></label>
+            <select id="das_com_fam">
+              <option value="">Selecione</option>
+              <option value="SIM — já comunicado">SIM — família já foi comunicada</option>
+              <option value="SIM — comunicação em andamento">SIM — comunicação em andamento</option>
+              <option value="NÃO — aguardando">NÃO — ainda não comunicado</option>
+              <option value="NÃO — familiar não atende">NÃO — familiar não atende</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px">
+        <button class="btn-prev" onclick="goStep(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Voltar</button>
+        <button class="btn-next" onclick="goStep(3)">Próximo <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ═══ SEÇÃO 3: CRITICIDADE E PRAZOS ═══ -->
+    <div id="sec-3" style="display:none">
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-hdr-icon" style="background:#fef3c7">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div>
+            <div class="card-hdr-title">Criticidade do Paciente</div>
+            <div class="card-hdr-sub">Defina o nível de urgência para acionar o prazo correto da política</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label>Nível de criticidade <span class="req">*</span></label>
+            <div class="crit-group" id="crit-group">
+              <div class="crit-opt alta">
+                <input type="radio" name="criticidade" id="crit-alta" value="CRÍTICA — Atendimento contínuo (UTI domiciliar / ventilação / drenos)">
+                <label for="crit-alta">
+                  <span class="crit-dot" style="background:#b91c1c"></span>
+                  <span class="crit-lbl" style="color:#b91c1c">CRÍTICA</span>
+                  <span class="crit-desc">UTI domiciliar, ventilação mecânica, drenos, bomba de infusão</span>
+                </label>
+              </div>
+              <div class="crit-opt media">
+                <input type="radio" name="criticidade" id="crit-media" value="MODERADA — Cuidados frequentes (curativo, oxigenoterapia, fisioterapia)">
+                <label for="crit-media">
+                  <span class="crit-dot" style="background:#b45309"></span>
+                  <span class="crit-lbl" style="color:#b45309">MODERADA</span>
+                  <span class="crit-desc">Oxigenoterapia, fisioterapia, curativos complexos</span>
+                </label>
+              </div>
+              <div class="crit-opt baixa">
+                <input type="radio" name="criticidade" id="crit-baixa" value="PADRÃO — Cuidados de suporte (acompanhamento, cuidador, nutrição)">
+                <label for="crit-baixa">
+                  <span class="crit-dot" style="background:#0d6e3f"></span>
+                  <span class="crit-lbl" style="color:#0d6e3f">PADRÃO</span>
+                  <span class="crit-desc">Cuidador, nutrição, acompanhamento e suporte geral</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px">
+            <div style="font-size:11px;font-weight:600;color:var(--ink2);margin-bottom:8px">Prazos obrigatórios conforme Política BPQ — Anjos do Lar</div>
+            <div class="prazo-display">
+              <div class="prazo-card crit">
+                <div class="prazo-tempo">48h</div>
+                <div class="prazo-tipo">Prazo crítico</div>
+                <div class="prazo-desc">Reposição obrigatória para atendimentos críticos</div>
+              </div>
+              <div class="prazo-card pad">
+                <div class="prazo-tempo">5 dias</div>
+                <div class="prazo-tipo">Prazo padrão</div>
+                <div class="prazo-desc">Reposição para demais situações — corridos</div>
+              </div>
+              <div class="prazo-card form">
+                <div class="prazo-tempo">30 dias</div>
+                <div class="prazo-tipo">Ofício NAD</div>
+                <div class="prazo-desc">Sem reposição → ofício interno obrigatório ao NAD</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:16px">
+            <label>Ações imediatas já tomadas</label>
+            <textarea id="urg_acoes" placeholder="Ex: Família comunicada às 14h. Tentativa de contato com profissional B sem retorno. Backup acionado na cooperativa X." style="min-height:60px"></textarea>
+          </div>
+
+          <div class="field-grid g2" style="margin-top:14px">
+            <div class="field">
+              <label>Há profissional substituto disponível? <span class="req">*</span></label>
+              <select id="urg_subst">
+                <option value="">Selecione</option>
+                <option value="SIM — já identificado">SIM — já identificado</option>
+                <option value="SIM — em tratativas">SIM — em tratativas</option>
+                <option value="NÃO — prospecção necessária">NÃO — prospecção necessária</option>
+                <option value="NÃO — especialidade escassa">NÃO — especialidade escassa na região</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Prazo estimado para reposição</label>
+              <select id="urg_prazo_est">
+                <option value="">Selecione</option>
+                <option>Menos de 24 horas</option>
+                <option>24 a 48 horas</option>
+                <option>2 a 5 dias</option>
+                <option>Acima de 5 dias</option>
+                <option>Indefinido — especialidade crítica</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px">
+        <button class="btn-prev" onclick="goStep(2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Voltar</button>
+        <button class="btn-next" onclick="goStep(4)">Próximo <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ═══ SEÇÃO 4: RESPONSÁVEL ═══ -->
+    <div id="sec-4" style="display:none">
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-hdr-icon" style="background:#f5f3ff">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <div class="card-hdr-title">Responsável pelo Registro</div>
+            <div class="card-hdr-sub">Profissional que está preenchendo e assinando esta ficha</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field-grid g2">
+            <div class="field">
+              <label>Nome completo do responsável <span class="req">*</span></label>
+              <input type="text" id="resp_nome" placeholder="Nome de quem está registrando">
+            </div>
+            <div class="field">
+              <label>Cargo / função <span class="req">*</span></label>
+              <select id="resp_cargo">
+                <option value="">Selecione</option>
+                <option>Coordenador(a) de Enfermagem</option>
+                <option>Enfermeiro(a) responsável</option>
+                <option>Técnico(a) de Enfermagem</option>
+                <option>Supervisor(a) de Campo</option>
+                <option>Gestor(a) de Escalas</option>
+                <option>Outro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Registro profissional (CRM/COREN) <span class="req">*</span></label>
+              <input type="text" id="resp_reg" placeholder="Ex: COREN-BA 123456">
+            </div>
+            <div class="field">
+              <label>Telefone de contato <span class="req">*</span></label>
+              <input type="tel" id="resp_tel" placeholder="(00) 00000-0000" maxlength="15">
+            </div>
+            <div class="field">
+              <label>E-mail do responsável <span class="req">*</span></label>
+              <input type="email" id="resp_email" placeholder="email@longevcare.com.br">
+              <span class="field-hint">Uma cópia da FND será enviada para este e-mail</span>
+            </div>
+            <div class="field">
+              <label>Setor / unidade</label>
+              <input type="text" id="resp_setor" placeholder="Ex: Coordenação de Enfermagem — Serrinha">
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:14px">
+            <label>Observações adicionais para a prospecção</label>
+            <textarea id="resp_obs" placeholder="Informações complementares que possam auxiliar na busca do profissional substituto: perfil específico necessário, restrições do paciente, preferências da família, etc."></textarea>
+          </div>
+
+          <!-- DECLARAÇÃO -->
+          <div style="margin-top:16px;background:var(--brand-l);border:1.5px solid var(--brand-m);border-radius:var(--r-s);padding:14px 16px">
+            <div style="font-size:10px;font-weight:700;color:var(--brand);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">Declaração do Responsável</div>
+            <p style="font-size:11px;color:var(--ink2);line-height:1.65;margin-bottom:10px">Declaro que as informações prestadas nesta Ficha de Notificação de Desassistência são verídicas, que a situação foi registrada imediatamente após a identificação, e que os setores envolvidos foram ou serão comunicados conforme determina a Política de Gestão do Paciente Desassistido da Anjos do Lar Saúde Domiciliar.</p>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:var(--ink2);font-weight:500">
+              <input type="checkbox" id="decl_aceite" style="width:16px;height:16px;accent-color:var(--brand);cursor:pointer">
+              Li, concordo e declaro as informações acima como verdadeiras
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px">
+        <button class="btn-prev" onclick="goStep(3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Voltar</button>
+        <button class="btn-next" onclick="goStep(5)">Revisar e enviar <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ═══ SEÇÃO 5: REVISÃO E ENVIO ═══ -->
+    <div id="sec-5" style="display:none">
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-hdr-icon" style="background:#ecfdf5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0d6e3f" stroke-width="2" stroke-linecap="round"><path d="M9 12l2 2 4-4"/><path d="M21 12c0 4.97-4.03 9-9 9S3 16.97 3 12 7.03 3 12 3s9 4.03 9 9z"/></svg>
+          </div>
+          <div>
+            <div class="card-hdr-title">Revisão antes do envio</div>
+            <div class="card-hdr-sub">Confira os dados antes de enviar a notificação</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="review-content" style="display:grid;gap:10px"></div>
+        </div>
+      </div>
+
+      <div class="submit-area">
+        <div class="submit-info">
+          <strong>Envio automático para:</strong><br>
+          Setor de Prospecção · Cópia: Coord. Enfermagem · Cópia: Responsável pelo registro<br>
+          <span style="color:var(--red);font-size:10px">O envio é imediato e irreversível. Verifique os dados antes de confirmar.</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn-prev" onclick="goStep(4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Voltar</button>
+          <button class="btn-submit" id="btn-submit" onclick="submitForm()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Enviar notificação agora
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- /form-content -->
+</div>
+
+<!-- EmailJS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+var CONFIG = {
+  EMAILJS_PUBLIC_KEY:  'qB8sUpwXpji22wL6v',
+  EMAILJS_SERVICE_ID:  'service_gtjubqe',
+  EMAILJS_TEMPLATE_ID: 'template_6rkbjt8',
+  EMAIL_PROSPECAO:     'maraleticia@longevcareserrinha.com.br',
+  EMAIL_CC1:           'kamilamelo@longevcareserrinha.com.br',
+  EMAIL_CC2:           'amandasouza@longevcareserrinha.com.br',
+  EMAIL_CC3:           'dyaneoliveira@longevcareserrinha.com.br',
+  EMAIL_REMETENTE:     'thalitanascimento@longevcareserrinha.com.br',
+  EMPRESA:             'Anjos do Lar Saúde Domiciliar',
+  CNPJ:                '24.509.255/0001-42',
+};
+
+var currentStep = 1;
+
+function gerarProtocolo(){
+  var now = new Date();
+  var y = now.getFullYear();
+  var seq = String(Math.floor(Math.random()*9000)+1000);
+  var ts  = String(now.getTime()).slice(-4);
+  return ('FND-' + y + '-' + seq + ts).toUpperCase();
+}
+var PROTOCOLO = gerarProtocolo();
+
+window.addEventListener('load', function(){
+  try { emailjs.init(CONFIG.EMAILJS_PUBLIC_KEY); } catch(e){ console.warn('EmailJS init:', e); }
+
+  var now = new Date();
+  document.getElementById('proto-num-display').textContent = PROTOCOLO;
+  document.getElementById('proto-display').textContent = PROTOCOLO;
+  document.getElementById('proto-date-display').textContent =
+    now.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}) +
+    ' · ' + now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('das_data').value = now.toISOString().slice(0,10);
+  document.getElementById('das_hora').value = now.toTimeString().slice(0,5);
+  document.getElementById('email-prosp-display').textContent = CONFIG.EMAIL_PROSPECAO;
+
+  // Máscara de telefone
+  var telEl = document.getElementById('resp_tel');
+  if(telEl) telEl.addEventListener('input', function(){ maskTel(this); });
+
+  // Remove classe de erro ao interagir com qualquer campo
+  document.querySelectorAll('input, select, textarea').forEach(function(el){
+    el.addEventListener('input', function(){ el.classList.remove('error'); });
+    el.addEventListener('change', function(){ el.classList.remove('error'); });
+  });
+});
+
+function goStep(n){
+  if(n > currentStep && !validateStep(currentStep)) return;
+  document.getElementById('sec-' + currentStep).style.display = 'none';
+  document.getElementById('step-' + currentStep).classList.remove('active');
+  if(n > currentStep){
+    document.getElementById('step-' + currentStep).classList.add('done');
+    var line = document.getElementById('line-' + currentStep);
+    if(line) line.classList.add('done');
+  }
+  currentStep = n;
+  document.getElementById('sec-' + currentStep).style.display = 'block';
+  document.getElementById('step-' + currentStep).classList.add('active');
+  try { window.scrollTo({top:60, behavior:'smooth'}); } catch(e){ window.scrollTo(0,60); }
+  if(n === 5) buildReview();
+}
+
+function validateStep(step){
+  var required = {
+    1: ['pac_nome','pac_mun','pac_tipo','pac_esp'],
+    2: ['das_data','das_hora','das_inicio','das_prof','das_com_fam'],
+    3: ['urg_subst'],
+    4: ['resp_nome','resp_cargo','resp_reg','resp_tel','resp_email'],
+  };
+  var labels = {
+    pac_nome:'Nome do paciente', pac_mun:'Município',
+    pac_tipo:'Tipo de atendimento (PAD)',
+    pac_esp:'Especialidade do profissional ausente',
+    das_data:'Data da identificação', das_hora:'Hora da identificação',
+    das_inicio:'Início previsto do atendimento', das_prof:'Nome do profissional ausente',
+    das_com_fam:'Paciente / família comunicado',
+    urg_subst:'Profissional substituto disponível',
+    resp_nome:'Nome do responsável', resp_cargo:'Cargo',
+    resp_reg:'Registro profissional', resp_tel:'Telefone', resp_email:'E-mail',
+  };
+  var ok = true;
+  var firstErrorEl = null;
+  var missing = [];
+  (required[step]||[]).forEach(function(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    var empty = !el.value || !el.value.trim();
+    if(empty){
+      el.classList.add('error');
+      ok = false;
+      if(!firstErrorEl) firstErrorEl = el;
+      missing.push(labels[id] || id);
+    } else {
+      el.classList.remove('error');
+    }
+  });
+  if(step === 2){
+    var motivos = document.querySelectorAll('#motivo-grid input:checked');
+    if(!motivos.length){ missing.push('Motivo(s) da desassistência'); ok = false; }
+  }
+  if(step === 3){
+    var crit = document.querySelector('input[name="criticidade"]:checked');
+    if(!crit){ missing.push('Nível de criticidade'); ok = false; }
+  }
+  if(step === 4){
+    var decl = document.getElementById('decl_aceite');
+    if(!decl || !decl.checked){ missing.push('Declaração de responsabilidade'); ok = false; }
+  }
+  if(!ok){
+    alert('⚠️ Preencha os campos obrigatórios antes de continuar:\n\n• ' + missing.join('\n• '));
+    if(firstErrorEl){
+      firstErrorEl.scrollIntoView({behavior:'smooth', block:'center'});
+      setTimeout(function(){ firstErrorEl.focus(); }, 400);
+    }
+  }
+  return ok;
+}
+
+function toggleMotivo(label){
+  var cb = label.querySelector('input');
+  setTimeout(function(){ label.classList.toggle('checked', cb.checked); }, 0);
+}
+
+function maskTel(el){
+  var v = el.value.replace(/\D/g,'');
+  v = v.replace(/^(\d{2})(\d)/,'($1) $2');
+  v = v.replace(/(\d{5})(\d)/,'$1-$2');
+  el.value = v.slice(0,15);
+}
+
+function coletarDados(){
+  var motivosChecked = document.querySelectorAll('#motivo-grid input:checked');
+  var motivosArr = [];
+  for(var i=0; i<motivosChecked.length; i++){ motivosArr.push(motivosChecked[i].value); }
+  var motivos = motivosArr.join(', ');
+  var critEl = document.querySelector('input[name="criticidade"]:checked');
+  var now = new Date();
+  return {
+    protocolo:     PROTOCOLO,
+    data_registro: now.toLocaleString('pt-BR'),
+    empresa:       CONFIG.CNPJ,
+    email_prosp:   CONFIG.EMAIL_PROSPECAO,
+    pac_nome:      document.getElementById('pac_nome').value,
+    pac_mun:       document.getElementById('pac_mun').value,
+    pac_tipo:      document.getElementById('pac_tipo').value,
+    pac_esp:       document.getElementById('pac_esp').value,
+    das_data:      document.getElementById('das_data').value,
+    das_hora:      document.getElementById('das_hora').value,
+    das_inicio:    document.getElementById('das_inicio').value,
+    das_prof:      document.getElementById('das_prof').value,
+    das_motivos:   motivos,
+    das_desc:      document.getElementById('das_desc').value,
+    das_com_fam:   document.getElementById('das_com_fam').value,
+    criticidade:   critEl ? critEl.value : '',
+    urg_subst:     document.getElementById('urg_subst').value,
+    urg_prazo_est: document.getElementById('urg_prazo_est').value,
+    urg_acoes:     document.getElementById('urg_acoes').value,
+    resp_nome:     document.getElementById('resp_nome').value,
+    resp_cargo:    document.getElementById('resp_cargo').value,
+    resp_reg:      document.getElementById('resp_reg').value,
+    resp_tel:      document.getElementById('resp_tel').value,
+    resp_email:    document.getElementById('resp_email').value,
+    resp_setor:    document.getElementById('resp_setor').value,
+    resp_obs:      document.getElementById('resp_obs').value,
+  };
+}
+
+function buildReview(){
+  var d = coletarDados();
+  function sec(title, rows, color){
+    var rowsHtml = rows.map(function(r){
+      return '<div style="font-size:10px;color:var(--ink3);font-weight:600">'+r[0]+'</div><div style="font-size:11px;color:var(--ink2);font-weight:500">'+(r[1]||'—')+'</div>';
+    }).join('');
+    return '<div style="background:var(--bg);border-radius:8px;overflow:hidden;border:1px solid var(--border);margin-bottom:8px">'+
+      '<div style="background:'+color+';padding:8px 14px;font-size:10px;font-weight:700;color:#fff;letter-spacing:.06em;text-transform:uppercase">'+title+'</div>'+
+      '<div style="padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px">'+rowsHtml+'</div></div>';
+  }
+  document.getElementById('review-content').innerHTML =
+    sec('Paciente',[
+      ['Nome',d.pac_nome],
+      ['Município',d.pac_mun],
+      ['Tipo PAD',d.pac_tipo],['Especialidade ausente',d.pac_esp],
+    ],'#1a4a72') +
+    sec('Desassistência',[
+      ['Data / Hora identificação', d.das_data+' às '+d.das_hora],
+      ['Início do atendimento', d.das_inicio],
+      ['Profissional ausente', d.das_prof],
+      ['Motivos', d.das_motivos],
+      ['Família comunicada', d.das_com_fam],
+    ],'#b91c1c') +
+    sec('Criticidade e Urgência',[
+      ['Nível de criticidade', d.criticidade],
+      ['Substituto disponível', d.urg_subst],
+      ['Prazo estimado', d.urg_prazo_est],
+      ['Ações já tomadas', d.urg_acoes||'Nenhuma registrada'],
+    ],'#b45309') +
+    sec('Responsável',[
+      ['Nome', d.resp_nome],['Cargo', d.resp_cargo],
+      ['Registro', d.resp_reg],['Telefone', d.resp_tel],
+      ['E-mail', d.resp_email],['Setor', d.resp_setor],
+    ],'#5b21b6');
+}
+
+function submitForm(){
+  if(!validateStep(4)) return;
+  var btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.style.background = 'var(--ink3)';
+  btn.innerHTML = 'Enviando...';
+
+  var d = coletarDados();
+
+  var emailBody = '<div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto">'
+    + '<div style="background:#0d2a4a;padding:20px 28px;border-radius:8px 8px 0 0">'
+    + '<h2 style="color:#fff;margin:0;font-size:16px">🔴 FICHA DE NOTIFICAÇÃO DE DESASSISTÊNCIA</h2>'
+    + '<p style="color:rgba(255,255,255,.6);margin:4px 0 0;font-size:11px">Anjos do Lar Saúde Domiciliar · CNPJ ' + d.empresa + '</p>'
+    + '</div>'
+    + '<div style="background:#fee2e2;border-left:4px solid #b91c1c;padding:12px 20px">'
+    + '<strong style="color:#b91c1c;font-size:13px">PROTOCOLO: ' + d.protocolo + '</strong><br>'
+    + '<span style="font-size:11px;color:#b91c1c">Registrado em: ' + d.data_registro + ' · AÇÃO IMEDIATA REQUERIDA</span>'
+    + '</div>'
+    + '<div style="background:#fff;padding:20px 28px;border:1px solid #e2e8f0">'
+    + '<table style="width:100%;border-collapse:collapse;font-size:12px">'
+    + '<tr style="background:#eef4fb"><td colspan="2" style="padding:8px 10px;font-weight:700;color:#1a4a72;font-size:11px;text-transform:uppercase">DADOS DO PACIENTE</td></tr>'
+    + '<tr><td style="padding:6px 10px;color:#64748b;width:40%">Nome</td><td style="padding:6px 10px;font-weight:600">' + d.pac_nome + '</td></tr>'
+    + '<tr style="background:#f8fafc"><td style="padding:6px 10px;color:#64748b">Município</td><td style="padding:6px 10px;font-weight:600">' + d.pac_mun + '</td></tr>'
+    + '<tr style="background:#f8fafc"><td style="padding:6px 10px;color:#64748b">Tipo PAD</td><td style="padding:6px 10px;font-weight:600">' + d.pac_tipo + '</td></tr>'
+    + '<tr><td style="padding:6px 10px;color:#64748b">Especialidade ausente</td><td style="padding:6px 10px;color:#b91c1c;font-weight:700">' + d.pac_esp + '</td></tr>'
+    + '<tr style="background:#fee2e2"><td colspan="2" style="padding:8px 10px;font-weight:700;color:#b91c1c;font-size:11px;text-transform:uppercase">DADOS DA DESASSISTÊNCIA</td></tr>'
+    + '<tr><td style="padding:6px 10px;color:#64748b">Data e hora</td><td style="padding:6px 10px;font-weight:600">' + d.das_data + ' às ' + d.das_hora + '</td></tr>'
+    + '<tr style="background:#f8fafc"><td style="padding:6px 10px;color:#64748b">Profissional ausente</td><td style="padding:6px 10px;font-weight:600">' + d.das_prof + '</td></tr>'
+    + '<tr><td style="padding:6px 10px;color:#64748b">Motivos</td><td style="padding:6px 10px;font-weight:600">' + d.das_motivos + '</td></tr>'
+    + '<tr style="background:#f8fafc"><td style="padding:6px 10px;color:#64748b">Família comunicada</td><td style="padding:6px 10px;font-weight:600">' + d.das_com_fam + '</td></tr>'
+    + '<tr><td style="padding:6px 10px;color:#64748b">Descrição</td><td style="padding:6px 10px">' + (d.das_desc||'—') + '</td></tr>'
+    + '<tr style="background:#fef3c7"><td colspan="2" style="padding:8px 10px;font-weight:700;color:#b45309;font-size:11px;text-transform:uppercase">CRITICIDADE E URGÊNCIA</td></tr>'
+    + '<tr><td style="padding:6px 10px;color:#64748b">Nível</td><td style="padding:6px 10px;color:#b91c1c;font-weight:700">' + d.criticidade + '</td></tr>'
+    + '<tr style="background:#f8fafc"><td style="padding:6px 10px;color:#64748b">Substituto disponível</td><td style="padding:6px 10px;font-weight:600">' + d.urg_subst + '</td></tr>'
+    + '<tr><td style="padding:6px 10px;color:#64748b">Prazo estimado</td><td style="padding:6px 10px;font-weight:600">' + (d.urg_prazo_est||'—') + '</td></tr>'
+    + '<tr style="background:#f8fafc"><td style="padding:6px 10px;color:#64748b">Ações tomadas</td><td style="padding:6px 10px">' + (d.urg_acoes||'Nenhuma registrada') + '</td></tr>'
+    + '<tr style="background:#f5f3ff"><td colspan="2" style="padding:8px 10px;font-weight:700;color:#5b21b6;font-size:11px;text-transform:uppercase">RESPONSÁVEL PELO REGISTRO</td></tr>'
+    + '<tr><td style="padding:6px 10px;color:#64748b">Nome / Cargo</td><td style="padding:6px 10px;font-weight:600">' + d.resp_nome + ' · ' + d.resp_cargo + '</td></tr>'
+    + '<tr style="background:#f8fafc"><td style="padding:6px 10px;color:#64748b">Registro / Contato</td><td style="padding:6px 10px;font-weight:600">' + d.resp_reg + ' · ' + d.resp_tel + '</td></tr>'
+    + '<tr><td style="padding:6px 10px;color:#64748b">E-mail</td><td style="padding:6px 10px;color:#1a4a72">' + d.resp_email + '</td></tr>'
+    + '</table></div>'
+    + '<div style="background:#1e2d3d;padding:12px 28px;border-radius:0 0 8px 8px;text-align:center">'
+    + '<p style="color:rgba(255,255,255,.5);font-size:10px;margin:0">Anjos do Lar Saúde Domiciliar · CNPJ 24.509.255/0001-42 · Serrinha – BA<br>Gerado automaticamente pela FND v1.0</p>'
+    + '</div></div>';
+
+  var templateParams = {
+    to_email:      d.email_prosp,
+    cc_emails:     CONFIG.EMAIL_CC1 + ',' + CONFIG.EMAIL_CC2 + ',' + CONFIG.EMAIL_CC3,
+    reply_to:      d.resp_email,
+    subject:       '🔴 [URGENTE] FND ' + d.protocolo + ' — Desassistência: ' + d.pac_nome + ' (' + d.pac_esp + ') — ' + d.pac_mun,
+    protocolo:     d.protocolo,
+    pac_nome:      d.pac_nome,
+    pac_esp:       d.pac_esp,
+    pac_mun:       d.pac_mun,
+    criticidade:   d.criticidade,
+    das_data:      d.das_data,
+    das_hora:      d.das_hora,
+    das_motivos:   d.das_motivos,
+    resp_nome:     d.resp_nome,
+    resp_email:    d.resp_email,
+    resp_tel:      d.resp_tel,
+    html_content:  emailBody,
+    data_registro: d.data_registro,
+  };
+
+  emailjs.send(CONFIG.EMAILJS_SERVICE_ID, CONFIG.EMAILJS_TEMPLATE_ID, templateParams)
+    .then(function(){
+      showSuccess();
+    })
+    .catch(function(err){
+      console.error('Erro FND:', err);
+      alert('Erro ao enviar. Verifique a conexão e tente novamente.\n\nDetalhe: ' + (err.text || err.message || JSON.stringify(err)));
+      btn.disabled = false;
+      btn.style.background = '';
+      btn.innerHTML = 'Tentar novamente';
+    });
+}
+
+function showSuccess(){
+  var fc = document.getElementById('form-content');
+  var cn = document.getElementById('config-note');
+  var ss = document.getElementById('success-screen');
+  if(fc) fc.style.display = 'none';
+  if(cn) cn.style.display = 'none';
+  if(ss) ss.classList.add('show');
+  try { window.scrollTo({top:0, behavior:'smooth'}); } catch(e){ window.scrollTo(0,0); }
+}
+
+function resetForm(){
+  location.reload();
+}
+</script>
+</body>
+</html>
